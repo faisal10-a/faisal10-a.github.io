@@ -1,0 +1,27 @@
+إعداد قاعدة البيانات المشتركة (Firebase) - مجاني للاستخدام الصغير
+
+1) ادخل https://console.firebase.google.com بحساب Google وأنشئ مشروعًا (Add project).
+2) من القائمة: Build > Firestore Database > Create database
+   اختر أي موقع، ثم Production mode.
+3) افتح تبويب Rules والصق ما يلي ثم Publish:
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /schools/{schoolId} {
+      allow get, create, update: if true;
+      allow list, delete: if false;
+    }
+  }
+}
+
+4) من Project settings (أيقونة الترس) > Your apps > اضغط أيقونة الويب </>
+   سجّل تطبيقًا بأي اسم، وانسخ القيمتين:
+   apiKey  و  projectId
+5) افتح www/config.js وضعهما بين علامتي الاقتباس، ثم احفظ.
+6) اختبر: افتح www/index.html في متصفح الكمبيوتر، أنشئ مدرسة جديدة بكود،
+   ثم افتحه في نافذة أخرى وادخل بنفس الكود: يجب أن تظهر نفس البيانات.
+
+ملاحظات:
+- كود المدرسة هو مفتاح الوصول؛ اجعله طويلًا (10 خانات أو أكثر، حروف وأرقام) ولا تنشره.
+- من يعرف الكود يقرأ ويعدّل بيانات المدرسة.

@@ -1,0 +1,19 @@
+النشر من الجوال فقط (بدون كمبيوتر)
+
+أ) استضافة مجانية على GitHub Pages
+1) افتح github.com من متصفح الجوال وأنشئ حسابًا مجانيًا.
+2) New repository: سمِّه بالضبط  اسم-حسابك.github.io  (مثال: faisal10.github.io) وأبقه Public.
+3) Add file > Upload files: ارفع كل ملفات هذا المجلد (index.html, config.js, manifest.webmanifest, sw.js, icon-192.png, icon-512.png, privacy-policy.html). ثم Commit.
+4) Add file > Create new file: اسمه  .nojekyll  (فارغ) ثم Commit.
+5) Settings > Pages: اختر Branch: main ثم Save. بعد دقيقة يعمل موقعك على https://اسم-حسابك.github.io
+
+ب) إعداد Firebase من الجوال (للكود المشترك)
+اتبع firebase-setup-ar.txt وضع القيمتين في config.js (زر القلم داخل GitHub لتعديل الملف).
+
+ج) تحويله لتطبيق أندرويد
+1) افتح pwabuilder.com من الجوال والصق رابط موقعك > Start.
+2) Package for stores > Android > Generate: يصنع لك ملف .aab وملف توقيع (احفظهما وكلمة المرور).
+3) PWABuilder يعطيك ملف assetlinks.json: أنشئه في GitHub باسم  .well-known/assetlinks.json  (اكتب المسار كاملًا في خانة الاسم).
+
+د) النشر
+أنشئ حساب مطوّر في Google Play Console، ثم ارفع ملف .aab واملأ الصفحة من store-listing-ar.txt.

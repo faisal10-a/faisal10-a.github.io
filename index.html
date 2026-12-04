@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مدرستي – إدارة الصف</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a1a6e">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--ink:#fff;--dim:#cfc4f5;--card:rgba(255,255,255,.13);--line:rgba(255,255,255,.28);--btn:#1c1050;--gold:#ffb938;--ok:#3ddc84;--bad:#ff6b6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Tajawal',Tahoma,Arial,sans-serif;color:var(--ink);background:linear-gradient(170deg,#2a1a6e,#4a2fa0 55%,#3a2488);background-attachment:fixed}
+#app{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top h1{flex:1;font-size:22px;margin:0;font-weight:800}
+.ib{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--gold);font-size:20px;cursor:pointer;font-family:inherit}
+.pill,select,input,textarea{font-family:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;width:100%}
+select option{color:#000}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;margin-bottom:14px}
+.next{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.next small{color:var(--gold);font-size:18px;font-weight:700}
+.next b{display:block;font-size:22px;margin-top:6px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:12px 8px 10px;text-align:center;cursor:pointer;color:inherit;font-family:inherit}
+.tile i{display:block;font-style:normal;font-size:46px;line-height:1.3}
+.tile span{display:block;background:var(--btn);border-radius:20px;padding:10px 4px;margin-top:8px;font-weight:700;font-size:14px;min-height:46px;display:flex;align-items:center;justify-content:center}
+.btn{background:var(--gold);color:#2a1a6e;border:0;border-radius:16px;padding:11px 18px;font-weight:800;font-size:16px;font-family:inherit;cursor:pointer}
+.btn.d{background:var(--btn);color:#fff}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row .n{flex:1;font-weight:700}
+.row small{color:var(--dim);display:block;font-weight:400}
+.st{display:flex;gap:6px}
+.st button{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:transparent;color:#fff;font-weight:800;font-family:inherit;font-size:15px;cursor:pointer}
+.st .on.p{background:var(--ok);border-color:var(--ok);color:#06361c}
+.st .on.a{background:var(--bad);border-color:var(--bad);color:#4a0000}
+.st .on.l{background:var(--gold);border-color:var(--gold);color:#3a2800}
+.num{width:84px;text-align:center;padding:8px}
+.sum{display:flex;gap:8px;margin:10px 0}
+.sum div{flex:1;text-align:center;background:var(--btn);border-radius:16px;padding:8px;font-size:14px}
+.sum b{display:block;font-size:22px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:430px}
+th,td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line);font-size:14px}
+td:first-child,th:first-child{text-align:right;padding-right:0}
+td input{width:62px;padding:7px 4px;text-align:center}
+.medal{font-size:26px;width:34px;text-align:center}
+.bar{height:8px;border-radius:8px;background:var(--btn);overflow:hidden;margin-top:6px}
+.bar u{display:block;height:100%;background:var(--gold)}
+.f{display:grid;gap:8px;margin-bottom:12px}
+.empty{color:var(--dim);text-align:center;padding:18px 0}
+a.ic{text-decoration:none;font-size:22px}
+h2{font-size:18px;margin:0 0 10px}
+.x{background:none;border:0;color:var(--bad);font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const names=['أحمد علي','محمد حسن','حسين كريم','علي رضا','يوسف باسم','مصطفى جاسم','زيد عمار','عباس ناصر'];
+const DEF={teacher:'اسم المعلم',school:'اسم المدرسة',classes:['الأول','الثاني','الثالث','الرابع','الخامس','السادس'],cls:'الأول',
+ students:[].map((n,i)=>({id:i+1,name:n,cls:i<5?'الأول':'الثاني',parent:'ولي أمر '+n.split(' ')[0],phone:'07700000'+String(100+i),att:{},daily:{},ex:['','','','']})),
+ sched:[],
+ hw:[],notes:[],v:3};
+let S;try{S=JSON.parse(localStorage.getItem('madrasati'))}catch(e){}
+if(!S||!S.students)S=JSON.parse(JSON.stringify(DEF));
+if(!S.v){const m={'الأول أ':'الأول','الأول ب':'الثاني'};S.classes=DEF.classes.slice();S.students.forEach(s=>{s.cls=m[s.cls]||s.cls});S.sched.forEach(s=>{s.cls=m[s.cls]||s.cls});S.hw.forEach(s=>{s.cls=m[s.cls]||s.cls});S.cls='الأول';S.v=2}
+if(S.v<3){S.students=S.students.filter(s=>!(s.id<=8&&String(s.parent).startsWith('ولي أمر ')));S.sched=S.sched.filter(x=>!['0 08:00','0 10:30','1 09:15','3 11:15'].includes(x.d+' '+x.t));S.v=3}
+const save=()=>{localSave();cloudDirty()};
+let view='home',date=today(),q='';
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const EXN=['شهر ١','شهر ٢','نصفي','نهائي'];
+const TILES=[['att','✅','الحضور'],['daily','📅','سجل الدرجات اليومي'],['grades','📝','سجل الدرجات'],['parents','👨‍👩‍👧','أولياء الأمور'],['sched','⏰','الجدول'],['top','🏆','التلاميذ المتفوقون'],['hw','📚','الواجبات'],['notes','🔔','التبليغات'],['set','⚙️','الإعدادات']];
+const mine=()=>S.students.filter(s=>s.cls===S.cls);
+const avg=s=>{const v=s.ex.filter(x=>x!=='');return v.length?v.reduce((a,b)=>a+ +b,0)/v.length:null};
+const go=v=>{view=v;render();window.scrollTo(0,0)};
+const setCls=v=>{S.cls=v;save();render()};
+const clsSel=()=>`<select onchange="setCls(this.value)" aria-label="الصف">${S.classes.map(c=>`<option ${c===S.cls?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
+const head=t=>`<div class="top"><button class="ib" onclick="go('home')" aria-label="رجوع">➜</button><h1>${t}</h1></div><div style="margin-bottom:14px">${clsSel()}</div>`;
+
+function nextClass(){
+ const n=new Date(),d=n.getDay(),t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+ const l=S.sched.filter(x=>x.d===d&&x.t>=t).sort((a,b)=>a.t<b.t?-1:1);
+ return l[0];
+}
+function render(){
+ const A=document.getElementById('app');
+ if(!authed){A.innerHTML=loginHtml();return}
+ const f={home,att,daily,grades,parents,sched,top:topV,hw,notes,set}[view];
+ A.innerHTML=f();
+}
+function home(){
+ const nc=nextClass();
+ const res=q?S.students.filter(s=>s.name.includes(q)):[];
+ return `<div class="top"><button class="ib" onclick="go('set')" aria-label="الإعدادات">⚙️</button><h1>${esc(S.teacher)}</h1><button class="ib" onclick="go('notes')" aria-label="التبليغات">🔔</button></div>
+ <div class="pill" style="text-align:center;margin-bottom:14px">🏛️ ${esc(S.school)}</div>
+ <div class="card next"><div><small>الحصة القادمة</small><b>${nc?esc(nc.sub)+' – '+esc(nc.cls)+'<br>الساعة '+nc.t:'لا توجد حصص قادمة اليوم'}</b></div><div style="font-size:64px">🔔</div></div>
+ <input id="sq" placeholder="ابحث عن تلميذ بالاسم..." value="${esc(q)}" oninput="q=this.value;srch()" style="margin-bottom:14px;border-radius:30px;padding:14px 20px">
+ <div id="res">${resHtml(res)}</div>
+ <div class="grid">${TILES.map(t=>`<button class="tile" onclick="go('${t[0]}')"><i>${t[1]}</i><span>${t[2]}</span></button>`).join('')}</div>`;
+}
+function resHtml(r){return q?`<div class="card">${r.length?r.map(s=>{const a=avg(s);const ab=Object.values(s.att).filter(x=>x==='a').length;return `<div class="row"><div class="n">${esc(s.name)}<small>${esc(s.cls)} • غياب: ${ab} • المعدل: ${a===null?'—':a.toFixed(1)}</small></div></div>`}).join(''):'<div class="empty">لا توجد نتائج</div>'}</div>`:''}
+function srch(){document.getElementById('res').innerHTML=resHtml(S.students.filter(s=>s.name.includes(q)))}
+
+function att(){
+ const L=mine();let p=0,a=0,l=0;L.forEach(s=>{const v=s.att[date];if(v==='p')p++;if(v==='a')a++;if(v==='l')l++});
+ return head('الحضور')+`<input type="date" value="${date}" onchange="date=this.value;render()" style="margin-bottom:10px">
+ <div class="sum"><div><b style="color:var(--ok)">${p}</b>حاضر</div><div><b style="color:var(--bad)">${a}</b>غائب</div><div><b style="color:var(--gold)">${l}</b>متأخر</div></div>
+ <div class="card">${L.length?L.map(s=>{const v=s.att[date];return `<div class="row"><div class="n">${esc(s.name)}</div><div class="st">${[['p','ح'],['a','غ'],['l','م']].map(x=>`<button class="${x[0]} ${v===x[0]?'on':''}" onclick="mark(${s.id},'${x[0]}')" aria-label="${x[1]}">${x[1]}</button>`).join('')}</div></div>`}).join(''):'<div class="empty">أضف تلاميذ من الإعدادات</div>'}</div>
+ <button class="btn" onclick="markAll()">تحضير الكل حاضر</button>`;
+}
+function mark(id,v){const s=S.students.find(x=>x.id===id);s.att[date]=v;save();render()}
+function markAll(){mine().forEach(s=>s.att[date]='p');save();render()}
+
+function daily(){
+ return head('سجل الدرجات اليومي')+`<input type="date" value="${date}" onchange="date=this.value;render()" style="margin-bottom:10px">
+ <div class="card">${mine().map(s=>`<div class="row"><div class="n">${esc(s.name)}</div><input class="num" type="number" min="0" max="10" inputmode="decimal" placeholder="/10" value="${s.daily[date]??''}" onchange="setD(${s.id},this.value)"></div>`).join('')||'<div class="empty">لا يوجد تلاميذ</div>'}</div>`;
+}
+function setD(id,v){S.students.find(x=>x.id===id).daily[date]=v;save()}
+
+function grades(){
+ return head('سجل الدرجات')+`<div class="card"><div class="f"><input id="gn" placeholder="اكتب اسم التلميذ"></div><button class="btn" onclick="addG()">إضافة تلميذ</button></div><div class="card wrap"><table><tr><th>التلميذ</th>${EXN.map(e=>`<th>${e}</th>`).join('')}<th>المعدل</th></tr>
+ ${mine().map(s=>`<tr><td>${esc(s.name)}</td>${s.ex.map((v,i)=>`<td><input type="number" min="0" max="100" inputmode="decimal" value="${v}" onchange="setE(${s.id},${i},this.value)"></td>`).join('')}<td id="av${s.id}"><b>${fmt(avg(s))}</b></td></tr>`).join('')}</table></div>`;
+}
+const fmt=a=>a===null?'—':a.toFixed(1);
+function setE(id,i,v){const s=S.students.find(x=>x.id===id);s.ex[i]=v;save();document.getElementById('av'+id).innerHTML='<b>'+fmt(avg(s))+'</b>'}
+
+function topV(){
+ const L=mine().map(s=>({s,a:avg(s)})).filter(x=>x.a!==null).sort((x,y)=>y.a-x.a).slice(0,10);
+ const M=['🥇','🥈','🥉'];
+ return head('التلاميذ المتفوقون')+`<div class="card">${L.length?L.map((x,i)=>`<div class="row"><div class="medal">${M[i]||i+1}</div><div class="n">${esc(x.s.name)}<div class="bar"><u style="width:${Math.min(100,x.a)}%"></u></div></div><b>${x.a.toFixed(1)}</b></div>`).join(''):'<div class="empty">أدخل الدرجات في سجل الدرجات ليظهر الترتيب</div>'}</div>`;
+}
+
+function parents(){
+ return head('أولياء الأمور')+`<div class="card"><div class="f"><input id="pn" placeholder="اسم التلميذ"><input id="pp" placeholder="اسم ولي الأمر"><input id="ph" type="tel" placeholder="رقم الهاتف"></div><button class="btn" onclick="addP()">إضافة</button></div><div class="card">${mine().map(s=>`<div class="row"><div class="n">${esc(s.parent)}<small>ولي أمر ${esc(s.name)} • ${esc(s.phone)}</small></div><a class="ic" href="tel:${esc(s.phone)}" aria-label="اتصال">📞</a><a class="ic" href="sms:${esc(s.phone)}" aria-label="رسالة">💬</a></div>`).join('')||'<div class="empty">لا يوجد تلاميذ</div>'}</div>`;
+}
+
+function sched(){
+ const L=[...S.sched].map((x,i)=>({...x,i})).sort((a,b)=>a.d-b.d||(a.t<b.t?-1:1));
+ return `<div class="top"><button class="ib" onclick="go('home')" aria-label="رجوع">➜</button><h1>الجدول الأسبوعي</h1></div>
+ <div class="card"><h2>إضافة حصة</h2><div class="f"><select id="sd">${DAYS.slice(0,5).map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select><input id="st" type="time" value="08:00"><select id="sc">${S.classes.map(c=>`<option>${esc(c)}</option>`).join('')}</select><input id="ss" placeholder="المادة"></div><button class="btn" onclick="addS()">إضافة</button></div>
+ <div class="card">${L.length?L.map(x=>`<div class="row"><div class="n">${DAYS[x.d]} – ${x.t}<small>${esc(x.sub)} • ${esc(x.cls)}</small></div><button class="x" onclick="delS(${x.i})" aria-label="حذف">✕</button></div>`).join(''):'<div class="empty">لا توجد حصص</div>'}</div>`;
+}
+function addS(){const sub=document.getElementById('ss').value.trim();if(!sub)return;S.sched.push({d:+document.getElementById('sd').value,t:document.getElementById('st').value||'08:00',cls:document.getElementById('sc').value,sub});save();render()}
+function delS(i){S.sched.splice(i,1);save();render()}
+
+function hw(){
+ return head('الواجبات')+`<div class="card"><div class="f"><input id="ht" placeholder="عنوان الواجب"><input id="hd" type="date" value="${date}"></div><button class="btn" onclick="addH()">إضافة واجب</button></div>
+ <div class="card">${S.hw.filter(h=>h.cls===S.cls).map(h=>`<div class="row"><div class="n" style="${h.done?'text-decoration:line-through;opacity:.6':''}">${esc(h.t)}<small>التسليم: ${esc(h.d)}</small></div><button class="ib" style="width:40px;height:40px;font-size:16px" onclick="togH(${h.id})" aria-label="تم">${h.done?'✔':'○'}</button><button class="x" onclick="delH(${h.id})" aria-label="حذف">✕</button></div>`).join('')||'<div class="empty">لا توجد واجبات لهذا الصف</div>'}</div>`;
+}
+function addH(){const t=document.getElementById('ht').value.trim();if(!t)return;S.hw.push({id:Date.now(),t,d:document.getElementById('hd').value,cls:S.cls,done:false});save();render()}
+function togH(id){const h=S.hw.find(x=>x.id===id);h.done=!h.done;save();render()}
+function delH(id){S.hw=S.hw.filter(x=>x.id!==id);save();render()}
+
+function notes(){
+ return `<div class="top"><button class="ib" onclick="go('home')" aria-label="رجوع">➜</button><h1>التبليغات</h1></div>
+ <div class="card"><div class="f"><textarea id="nt" rows="3" placeholder="اكتب تبليغًا للصف أو لأولياء الأمور..."></textarea></div><button class="btn" onclick="addN()">حفظ التبليغ</button></div>
+ <div class="card">${[...S.notes].reverse().map(n=>`<div class="row"><div class="n">${esc(n.t)}<small>${esc(n.d)}</small></div><button class="x" onclick="delN(${n.id})" aria-label="حذف">✕</button></div>`).join('')||'<div class="empty">لا توجد تبليغات</div>'}</div>`;
+}
+function addN(){const t=document.getElementById('nt').value.trim();if(!t)return;S.notes.push({id:Date.now(),t,d:today()});save();render()}
+function delN(id){S.notes=S.notes.filter(x=>x.id!==id);save();render()}
+
+function set(){
+ return `<div class="top"><button class="ib" onclick="go('home')" aria-label="رجوع">➜</button><h1>الإعدادات</h1></div>
+ <div class="card"><h2>البيانات الأساسية</h2><div class="f"><input id="tn" value="${esc(S.teacher)}" placeholder="اسم المعلم"><input id="sn" value="${esc(S.school)}" placeholder="اسم المدرسة"></div><button class="btn" onclick="saveB()">حفظ</button></div>
+ <div class="card"><h2>إضافة صف</h2><div class="f"><input id="cn" placeholder="مثال: السابع"></div><button class="btn" onclick="addC()">إضافة صف</button></div>
+ <div class="card"><h2>إضافة تلميذ إلى ${esc(S.cls)}</h2><div class="f"><input id="an" placeholder="اسم التلميذ"><input id="ap" placeholder="اسم ولي الأمر"><input id="ah" type="tel" placeholder="رقم الهاتف"></div><button class="btn" onclick="addSt()">إضافة تلميذ</button></div>
+ <div class="card"><h2>إضافة أسماء دفعة واحدة إلى ${esc(S.cls)}</h2><div class="f"><textarea id="bn" rows="5" placeholder="اكتب كل اسم في سطر"></textarea></div><button class="btn" onclick="addMany()">إضافة الأسماء</button></div>
+ <div class="card"><h2>تلاميذ ${esc(S.cls)}</h2>${clsSel()}${mine().map(s=>`<div class="row"><div class="n">${esc(s.name)}</div><button class="x" onclick="delSt(${s.id})" aria-label="حذف">✕</button></div>`).join('')||'<div class="empty">لا يوجد تلاميذ</div>'}</div>
+ <div class="card"><h2>كود المدرسة</h2><p style="color:var(--dim);margin:0 0 10px">أعطِ هذا الكود لمعلمي مدرستك ليدخلوا ويشاركوا نفس البيانات.</p><div class="pill" dir="ltr" style="text-align:center;font-size:22px;font-weight:800;letter-spacing:2px">${esc(CODE)}</div><div id="sy" style="color:var(--dim);margin-top:10px">${esc(status)}</div></div>
+ <button class="btn" onclick="logout()" style="margin-bottom:10px">تسجيل الخروج</button> <button class="btn d" onclick="rst()" id="rb">مسح كل البيانات</button>`;
+}
+function saveB(){S.teacher=document.getElementById('tn').value||S.teacher;S.school=document.getElementById('sn').value||S.school;save();go('home')}
+function addC(){const c=document.getElementById('cn').value.trim();if(!c||S.classes.includes(c))return;S.classes.push(c);S.cls=c;save();render()}
+function addSt(){const n=document.getElementById('an').value.trim();if(!n)return;S.students.push({id:Date.now(),name:n,cls:S.cls,parent:document.getElementById('ap').value||'ولي الأمر',phone:document.getElementById('ah').value,att:{},daily:{},ex:['','','','']});save();render()}
+function delSt(id){S.students=S.students.filter(x=>x.id!==id);save();render()}
+function addMany(){const L=document.getElementById('bn').value.split('\n').map(x=>x.trim()).filter(Boolean);L.forEach((n,i)=>S.students.push({id:Date.now()+i,name:n,cls:S.cls,parent:'ولي الأمر',phone:'',att:{},daily:{},ex:['','','','']}));save();render()}
+function addG(){const n=document.getElementById('gn').value.trim();if(!n)return;S.students.push({id:Date.now(),name:n,cls:S.cls,parent:'ولي الأمر',phone:'',att:{},daily:{},ex:['','','','']});save();render()}
+function addP(){const n=document.getElementById('pn').value.trim();if(!n)return;S.students.push({id:Date.now(),name:n,cls:S.cls,parent:document.getElementById('pp').value.trim()||'ولي الأمر',phone:document.getElementById('ph').value.trim(),att:{},daily:{},ex:['','','','']});save();render()}
+const FB=window.FB_CONFIG||{projectId:'',apiKey:''};
+let CODE='',DOC='',authed=false,rev=0,busy=false,dirty=false,timer=null,pollT=null,mode='join',status='',fails=0,lockUntil=0;
+try{CODE=localStorage.getItem('madrasati_code')||'';DOC=localStorage.getItem('madrasati_doc')||''}catch(e){}
+authed=!!DOC;
+const dUrl=()=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/schools/${DOC}?key=${FB.apiKey}`;
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('madrasati:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function localSave(){try{localStorage.setItem('madrasati',JSON.stringify(S))}catch(e){}}
+function showStatus(){const e=document.getElementById('sy');if(e)e.textContent=status}
+function cloudDirty(){if(!DOC)return;dirty=true;status='جارٍ الحفظ...';showStatus();clearTimeout(timer);timer=setTimeout(push,1200)}
+async function pull(){const r=await fetch(dUrl());if(r.status===404)return null;if(!r.ok)throw new Error(r.status);const j=await r.json();return{data:JSON.parse(j.fields.data.stringValue),rev:+j.fields.rev.integerValue}}
+async function put(n){const r=await fetch(dUrl(),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(S)},rev:{integerValue:String(n)}}})});if(!r.ok)throw new Error(r.status)}
+function merge(R){
+ R.students.forEach(r=>{const l=S.students.find(x=>x.id===r.id);if(!l)S.students.push(r);else{l.att={...r.att,...l.att};l.daily={...r.daily,...l.daily};l.ex=l.ex.map((v,i)=>v!==''?v:r.ex[i])}});
+ ['hw','notes'].forEach(k=>R[k].forEach(r=>{if(!S[k].some(x=>x.id===r.id))S[k].push(r)}));
+ R.classes.forEach(c=>{if(!S.classes.includes(c))S.classes.push(c)});
+ R.sched.forEach(r=>{if(!S.sched.some(x=>x.d===r.d&&x.t===r.t&&x.cls===r.cls))S.sched.push(r)});
+}
+async function push(){
+ if(!DOC)return;if(busy){timer=setTimeout(push,1000);return}
+ busy=true;dirty=false;
+ try{const r=await pull();if(r&&r.rev>rev){merge(r.data);rev=r.rev;localSave()}const n=rev+1;await put(n);rev=n;status='تمت المزامنة ✓'}
+ catch(e){dirty=true;status='تعذر الحفظ، ستتم إعادة المحاولة';timer=setTimeout(push,8000)}
+ busy=false;showStatus();
+}
+async function poll(){
+ if(!DOC||busy||dirty)return;
+ try{const r=await pull();if(r&&r.rev>rev){const c=S.cls;rev=r.rev;S=r.data;if(S.classes.includes(c))S.cls=c;localSave();if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))render()}status='متصل ✓'}
+ catch(e){status='بدون اتصال'}
+ showStatus();
+}
+function startPoll(){if(!pollT)pollT=setInterval(poll,12000)}
+if(authed){startPoll();poll()}
+function loginHtml(){
+ if(!FB.projectId)return `<div style="min-height:80vh;display:flex;flex-direction:column;justify-content:center"><div class="card" style="text-align:center"><div style="font-size:56px">⚙️</div><h2>الخدمة السحابية غير مفعّلة</h2><p style="color:var(--dim)">اتبع ملف firebase-setup-ar.txt ثم ضع الإعدادات في www/config.js</p></div></div>`;
+ return `<div style="min-height:80vh;display:flex;flex-direction:column;justify-content:center"><div class="card" style="text-align:center"><div style="font-size:64px">🏫</div><h2 style="font-size:22px">مدرستي</h2>
+ <div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn ${mode==='join'?'':'d'}" style="flex:1" onclick="mode='join';render()">لدي كود</button><button class="btn ${mode==='new'?'':'d'}" style="flex:1" onclick="mode='new';render()">مدرسة جديدة</button></div>
+ ${mode==='join'?`<p style="color:var(--dim);margin:0 0 12px">أدخل كود مدرستك لتشاركوا نفس البيانات</p><div class="f"><input id="c1" type="password" autocomplete="off" placeholder="كود المدرسة" style="text-align:center" onkeydown="if(event.key==='Enter')enter()"></div><button class="btn" onclick="enter()" style="width:100%">دخول</button>`:`<p style="color:var(--dim);margin:0 0 12px">اكتب اسم المدرسة واختر كودًا يعطيه المدير لكل المعلمين</p><div class="f"><input id="sname" placeholder="اسم المدرسة"><input id="c1" type="text" dir="ltr" autocomplete="off" placeholder="كود المدرسة (8 خانات أو أكثر)" style="text-align:center"></div><button class="btn" onclick="enter()" style="width:100%">إنشاء المدرسة</button>`}
+ <div id="er" style="color:var(--bad);margin-top:12px;min-height:22px"></div></div></div>`;
+}
+async function enter(){
+ const er=document.getElementById('er');er.style.color='var(--bad)';
+ if(Date.now()<lockUntil){er.textContent='محاولات كثيرة، انتظر قليلًا';return}
+ const code=document.getElementById('c1').value.trim().toLowerCase();
+ if(code.length<8){er.textContent='الكود 8 خانات على الأقل';return}
+ let nm='';if(mode==='new'){nm=document.getElementById('sname').value.trim();if(!nm){er.textContent='اكتب اسم المدرسة';return}}
+ let id;try{id=await sha(code)}catch(e){er.textContent='هذا الجهاز لا يدعم التشفير المطلوب';return}
+ er.style.color='var(--dim)';er.textContent='جارٍ الاتصال...';DOC=id;
+ try{
+  const r=await pull();
+  if(mode==='join'){
+   if(!r){DOC='';fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0}er.style.color='var(--bad)';er.textContent='الكود غير صحيح';return}
+   S=r.data;rev=r.rev;
+  }else{
+   if(r){DOC='';er.style.color='var(--bad)';er.textContent='هذا الكود مستخدم، اختر كودًا آخر';return}
+   S=JSON.parse(JSON.stringify(DEF));S.school=nm;await put(1);rev=1;
+  }
+  CODE=code;authed=true;status='متصل ✓';
+  try{localStorage.setItem('madrasati_code',code);localStorage.setItem('madrasati_doc',id)}catch(e){}
+  localSave();render();startPoll();
+ }catch(e){DOC='';er.style.color='var(--bad)';er.textContent='تعذر الاتصال بالإنترنت أو إعدادات Firebase غير صحيحة'}
+}
+async function logout(){
+ clearTimeout(timer);if(dirty)await push();
+ try{['madrasati','madrasati_code','madrasati_doc','madrasati_auth'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+ S=JSON.parse(JSON.stringify(DEF));DOC='';CODE='';authed=false;rev=0;dirty=false;render();
+}
+let armed=false;
+function rst(){const b=document.getElementById('rb');if(!armed){armed=true;b.textContent='سيُمسح لكل معلمي المدرسة! اضغط للتأكيد';return}armed=false;const sn=S.school,cl=S.cls;S=JSON.parse(JSON.stringify(DEF));S.school=sn;S.cls=cl;save();go('home')}
+render();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
+</body>
+</html>
